@@ -7,11 +7,11 @@ from decimal import Decimal
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.cors import CORSMiddleware  # Lab 10
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from ledger import db, reports, storage
+from ledger import db, reports, settings, storage  # Lab 11: added settings
 
 
 @asynccontextmanager
@@ -22,12 +22,10 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ledger", lifespan=lifespan)
 
-# The origins of the web pages that may call this API from a browser.
-CORS_ORIGINS = ["http://localhost:5500", "http://127.0.0.1:5500"]
-
-app.add_middleware(
+# The origins of the web pages that may call this API from a browser, from settings.py.
+app.add_middleware(  # Lab 10, with the origins from settings in Lab 11
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
+    allow_origins=settings.CORS_ORIGINS,
     allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type"],
 )
