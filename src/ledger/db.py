@@ -13,7 +13,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.types import TypeDecorator
 
-DATABASE_URL = "sqlite:///ledger.db"
+from ledger import settings  # Lab 11: the database URL now comes from settings.py
 
 
 class Money(TypeDecorator):
@@ -59,18 +59,19 @@ class TransactionRow(Base):
     description: Mapped[str] = mapped_column(String(200))
     category: Mapped[str] = mapped_column(String(50))
     amount: Mapped[Decimal] = mapped_column(Money)
-
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
     account: Mapped[Account] = relationship(back_populates="rows")
 
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(settings.DATABASE_URL)  # Lab 11: from the setting
 
 
 @event.listens_for(engine, "connect")
 def enable_foreign_keys(dbapi_connection, connection_record):
-    """SQLite checks foreign keys only when asked to, once per connection."""
-    dbapi_connection.execute("PRAGMA foreign_keys = ON")
+    """SQLite checks foreign keys only when asked to, once per connection.
+    PostgreSQL always checks them, and doesn't know PRAGMA."""
+    if engine.dialect.name == "sqlite":  # Lab 11: the PRAGMA only on SQLite
+        dbapi_connection.execute("PRAGMA foreign_keys = ON")
 
 
 def create_tables() -> None:
